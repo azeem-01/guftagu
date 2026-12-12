@@ -41,10 +41,12 @@ cfg.pitch.minRms      = 1e-3;
 
 %dataset
 cfg.dataset.labels          = {'speech', 'music', 'noise'};
-cfg.dataset.maxClipsPerClass = Inf;
+cfg.dataset.maxClipsPerClass = 6000;
+cfg.dataset.balanceFactor    = 1.0;
 cfg.dataset.maxClipsPerFile  = 10;
 cfg.dataset.split            = [0.70 0.15 0.15];
-cfg.dataset.us8kExclude      = {};
+cfg.dataset.us8kExclude      = {'street_music', 'children_playing'};
+cfg.dataset.librispeechSplits = {'dev-clean', 'test-clean'};
 
 %augmentation for training split only
 cfg.aug.semitones = [-2 2];

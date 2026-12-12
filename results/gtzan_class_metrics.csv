@@ -1,0 +1,7 @@
+model,class,accuracy
+nearest centroid,speech,0.689236111111111
+nearest centroid,music,0.817708333333333
+MLP clean,speech,0.623263888888889
+MLP clean,music,0.956597222222222
+MLP augmented,speech,0.71875
+MLP augmented,music,0.956597222222222
