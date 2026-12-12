@@ -105,7 +105,7 @@ fprintf('\nSaved results/pitch_tracks.png\n');
 
 %% helper functions
 function f0 = ref_pitch(y, cfg)
-%use the audio toolbox pitch reference with the same frame settings
+%use audio toolbox pitch as a reference with matching frame settings
 fs  = cfg.audio.fs;
 fl  = round(cfg.pitch.frameMs * 1e-3 * fs);
 hop = round(cfg.frame.hopMs   * 1e-3 * fs);

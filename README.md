@@ -12,7 +12,7 @@ Problem statement: [`docs/SnS_Project.pdf`](docs/SnS_Project.pdf)
 - Audio Toolbox (optional: pitch reference and `shiftPitch`; fallbacks exist)
 - ~15 GB free disk
 
-## Getting started (each teammate)
+## How to run
 
 ```
 git clone https://github.com/<owner>/guftagu.git
@@ -24,17 +24,16 @@ Open MATLAB, set the current folder to the repo root, then:
 addpath(genpath(pwd))
 ```
 
-### 1. Download the data
+### 1. Prepare the data folders
 
-Audio is **not** stored in git. Everyone rebuilds the same dataset locally:
+Audio is **not** stored in git. Place the data locally using these folders:
 
-```matlab
-download_data
-```
+- LibriSpeech `dev-clean` and `test-clean` under `data/raw/librispeech/LibriSpeech/`
+- MUSAN music under `data/raw/musan/music/`
+- UrbanSound8K under `data/raw/UrbanSound8K/`
+- GTZAN speech and music under `data/raw/gtzan_music_speech/`
 
-Fetches MUSAN (Hugging Face subset, ~585 MB) and UrbanSound8K (~6 GB) into `data/raw/`. Rerun after a dropped connection.
-
-**GTZAN Music/Speech is manual:** download the Kaggle mirror of *GTZAN music/speech* (~280 MB, folders `music_wav/` and `speech_wav/`; **not** the 1.2 GB genre dataset), save it as `data/raw/gtzan_music_speech.zip`, and rerun `download_data`.
+MUSAN speech is not used: the local official archive was damaged. MUSAN noise is also excluded. GTZAN is external testing only.
 
 ### 2. Build the processed dataset
 
@@ -52,24 +51,24 @@ run_all
 
 ## Data
 
-| Dataset | Used for | Source |
+| Dataset | Used for | Split control |
 |---|---|---|
-| MUSAN (subset) | speech, music, noise | [FluidInference/musan](https://huggingface.co/datasets/FluidInference/musan) |
-| UrbanSound8K | noise (excl. `street_music`, `children_playing`) | [Zenodo 1203745](https://zenodo.org/record/1203745) |
-| GTZAN Music/Speech | external test set only | Kaggle mirror |
+| LibriSpeech | speech (`dev-clean` and `test-clean`) | grouped by speaker ID across train/validation/test |
+| MUSAN | music only (368 locally available WAV files) | grouped by source recording |
+| UrbanSound8K | noise, all folds except `street_music` and `children_playing` | grouped by `fsID` |
+| GTZAN Music/Speech | external test only; no noise class | never used in training or validation |
 
-Preprocessing: resample to 16 kHz mono, trim silence, cut 3 s clips (max 10 per file, max 1500 per class), drop near-silent clips, peak-normalise, 70/15/15 split **grouped by source recording**. GTZAN is a separate `external` split.
+Preprocessing resamples to 16 kHz mono, trims silence, cuts 3 s clips (at most 10 per source file), drops near-silent clips and peak-normalises to 0.95. The split is 70/15/15 and grouped by source. Speech and music are capped near the eligible noise count, subject to available recordings. GTZAN stays in a separate `external` split.
 
 ## Project structure
 
 ```
 guftagu/
-├── config.m             # all parameters
-├── scripts/             # runnable steps
-├── src/                 # functions
+├── scripts/
+├── src/
 ├── notebooks/
-├── results/             # figures and metrics
-├── docs/                # problem statement and project report
+├── results/
+├── docs/
 └── data/                # local only, git-ignored
 ```
 
@@ -78,7 +77,49 @@ guftagu/
 - `git pull` before you start.
 - Commit only code, config and docs. Never commit `data/`.
 - Change parameters in `config.m`, not inside functions.
+- Run the complete pipeline with `run_all` after the local data folders are ready.
 
 ## Results
 
-_TBD_
+The test split was not used for model selection or tuning. The requested end-to-end run repeated the fixed-seed final scoring and reproduced the standalone results below.
+
+### Test split
+
+| Model | Accuracy | Macro-F1 |
+|---|---:|---:|
+| Nearest centroid | 0.888 | 0.878 |
+| Clean-trained MLP | 0.938 | 0.932 |
+| Augmented-trained MLP | 0.945 | 0.939 |
+
+The augmented MLP had the highest test accuracy and macro-F1. Training used inverse-frequency sample weights because the available music class was smaller.
+
+### GTZAN external test
+
+GTZAN contains speech and music only, so these scores are two-class external accuracies. It was not used for training or validation.
+
+| Model | Speech | Music | Overall |
+|---|---:|---:|---:|
+| Nearest centroid | 0.689 | 0.818 | 0.753 |
+| Clean-trained MLP | 0.623 | 0.957 | 0.790 |
+| Augmented-trained MLP | 0.719 | 0.957 | 0.838 |
+
+GTZAN speech is less accurate than GTZAN music. This reflects a domain shift between clean LibriSpeech audiobook reading and GTZAN radio speech.
+
+### Channel robustness
+
+The 25-point grid tests AWGN, Rayleigh and Nakagami fading at 20, 10, 5, 0 and -5 dB. Accuracy decreases as SNR falls and is near chance at 0 dB and below. At 20 dB, clean-trained/augmented accuracy ranges from 0.690/0.901 (Nakagami m=0.5) to 0.835/0.947 (AWGN). Full values are in `results/robustness.csv`.
+
+![Test accuracy versus SNR](results/accuracy_vs_snr.png)
+
+The Rayleigh and Nakagami m=1 rows are identical because the implementation deliberately reuses the same random draws for this equivalence check; this is a consistency check, not an independent experiment.
+
+### Limitations
+
+- Speech comes from LibriSpeech clean read audiobooks because the downloaded MUSAN archive was damaged. The speech class does not represent conversational speech.
+- Music uses the 368 MUSAN music files that were extractable from the damaged archive; it is the smallest training class, despite the configured cap.
+- GTZAN provides no noise class, and its radio speech differs from LibriSpeech read speech.
+- Accuracy is near chance at 0 dB and below for the tested channels.
+- Noise has a mean voiced fraction of 0.58 at the selected pitch threshold, so pitch alone is weak for separating noise from speech.
+- Channels are simulated block-fading models, not recordings over a physical link.
+
+Filter response, feature distributions, confusion matrices, feature importance, pitch tracks, and robustness curves are saved in `results/`.

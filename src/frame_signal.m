@@ -1,5 +1,5 @@
 function F = frame_signal(x, frameLen, hop)
-%FRAME_SIGNAL  Split a signal into overlapping frames (one column each).
+%place each overlapping frame in one matrix column
 x = x(:);
 if numel(x) < frameLen
     x = [x; zeros(frameLen - numel(x), 1)];

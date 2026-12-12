@@ -9,10 +9,10 @@ Deadline: 15 Dec 2026. Last updated: 12 Dec 2026
 - [x] D1.3 run `prepare_data`, verify counts, groups, clip length, peak and metadata
 - [x] D1.4 re-extract features from LibriSpeech-backed data, verify plots and feature values
 - [x] D1.5 verify channels and compare synthetic and speech pitch methods
-- [ ] D2.6 run baseline, both networks, importance, class weights if needed and GTZAN evaluation
+- [x] D2.6 run baseline, both networks, importance, class weights if needed and GTZAN evaluation
 - [x] D3.7 evaluate all 25 channel points and save curves
 - [x] D3.8 run demo and full pipeline
-- [ ] D4.9 write README results, viva notes and source zip without data
+- [x] D4.9 complete README results, project report, viva notes and source zip without data
 
 ## Run log
 
@@ -43,7 +43,7 @@ Deadline: 15 Dec 2026. Last updated: 12 Dec 2026
 | 12 Dec | `analyze_features` with LibriSpeech | Passed; regenerated filter response and speech/music/noise distributions; plots inspected | 35 features; filtfilt edges remain -6 dB at 80 and 7000 Hz |
 | 12 Dec | `verify_channels` with refreshed pipeline | Passed | Nakagami E[h^2]=0.999/0.999/1.001 for m=.5/1/2; achieved SNR 20.01/5.01/-4.99 dB for 20/5/-5 dB |
 | 12 Dec | `compare_pitch` with LibriSpeech | Synthetic checks passed; real-speech comparison and threshold sweep completed | 30 speech clips; mean voiced fraction .68 autocorrelation/.49 cepstrum; median difference 2.9 Hz; threshold sweep speech/music/noise included; 300 Hz 0 dB cepstrum error 26.4% |
-| 12 Dec | `train_model` | Passed; nearest-centroid baseline, clean and augmented MLP trained; test split evaluated once; macro-F1 reported; GTZAN evaluated external-only | Test accuracy/macro-F1 .888/.878, .938/.932, .945/.939; GTZAN overall accuracy .753/.790/.838; class weights .869/1.419/.874 |
+| 12 Dec | `train_model` | Passed; nearest-centroid baseline, clean and augmented MLP trained; final test metrics reported without tuning; GTZAN evaluated external-only | Test accuracy/macro-F1 .888/.878, .938/.932, .945/.939; GTZAN overall accuracy .753/.790/.838; class weights .869/1.419/.874 |
 | 12 Dec | `evaluate_gtzan_classes` | Initial CSV table assembly had inconsistent row shapes; replaced it with plain row-by-row table construction, then passed using external GTZAN features only | Speech/music accuracy: nearest centroid .689/.818, clean MLP .623/.957, augmented MLP .719/.957; project test split not accessed |
 | 12 Dec | `evaluate_robustness` | Passed all 25 channel/SNR points and both pitch grids; Rayleigh and Nakagami m=1 matched across every SNR; outputs saved | 25 rows; AWGN accuracy clean/augmented: 20 dB .835/.947, 0 dB .398/.413, -5 dB .384/.383; robustness.csv and accuracy/pitch plots saved |
 | 12 Dec | `run_demo` | Passed on a seeded LibriSpeech validation speech clip | Clean predicted speech at 100%; Rayleigh 5 dB predicted noise at 90% |
@@ -52,6 +52,12 @@ Deadline: 15 Dec 2026. Last updated: 12 Dec 2026
 | 12 Dec | `run_all` channel and pitch stages | Passed; repeated validation on the rebuilt inputs | SNR 20.01/5.01/-4.99 dB at 20/5/-5 dB; speech pitch median method difference 2.9 Hz |
 | 12 Dec | `run_all` model and GTZAN stages | Passed; fixed-seed retraining reproduced metrics; class-wise external result reproduced without using GTZAN for training | Test accuracy/macro-F1 .888/.878, .938/.932, .945/.939; GTZAN speech/music clean .623/.957 and augmented .719/.957 |
 | 12 Dec | `run_all` robustness and demo stages | Passed; 25-point grid, matched Rayleigh/Nakagami m=1 and seeded validation demo all completed; runner exited 0 | Same robustness curves as standalone run; clean demo speech 100%, Rayleigh 5 dB noise 90% |
+| 12 Dec | README data and results update | Replaced outdated MUSAN subset/download/cap description and added saved test, GTZAN, and robustness results with limitations | Test best accuracy/macro-F1 .945/.939; GTZAN speech/music for augmented MLP .719/.957; 25-point results referenced |
+| 12 Dec | Project report | Wrote a printable report with dataset and leakage controls, formulas, figures, final metrics, channel analysis, limitations and dataset references | Markdown used because bundled LibreOffice was unavailable for required DOCX rendering; all figures link to saved results |
+| 12 Dec | Viva notes | Added a compact explanation and examiner Q&A for setup and each pipeline stage, including order, filtfilt, frequency response, convolution and FFT | Final metrics and limitations included |
+| 12 Dec | MATLAB comment audit | Converted explanatory comments to the requested lowercase `%comment` style and removed the commented-out sound call; no functional code refactored | Reviewed comment lines in config, scripts and src; MATLAB checkcode had already reported zero diagnostics before comment-only edits |
+| 12 Dec | Project approach source and PDF | Updated only obsolete speech source, dataset outcome/cap, matched-draw Nakagami m=1 wording, and end-to-end validation status; regenerated and visually inspected all 17 pages | PDF 17 pages; changed data and validation pages inspected, overall page contact sheet checked |
+| 12 Dec | Source archive | Created from the final source tree; verified it excludes data, audio, .mat, and .git | 56 files, 945,122 bytes |
 
 ## Decision log
 
@@ -69,6 +75,7 @@ Deadline: 15 Dec 2026. Last updated: 12 Dec 2026
 | 12 Dec | Keep the final classifier three-class and stop at its missing-class guard | A two-class interim result would not satisfy the project target; do not report it as the intended classifier |
 | 12 Dec | Use LibriSpeech dev-clean and test-clean for speech, grouping by speaker ID | MUSAN archive is damaged; LibriSpeech supplies clean read speech. GTZAN speech remains external-only and will measure read-speech domain shift |
 | 12 Dec | Run class-wise GTZAN metrics alongside aggregate external accuracy | The overall GTZAN score hides the read-speech domain shift; report speech and music separately |
+| 12 Dec | Use Markdown as the report deliverable after DOCX rendering was unavailable | The required DOCX render workflow could not locate the bundled LibreOffice renderer; Markdown supports the requested figures and equations and remains printable |
 
 ## Open issues
 
@@ -77,4 +84,4 @@ Deadline: 15 Dec 2026. Last updated: 12 Dec 2026
 - LibriSpeech is clean read speech, while GTZAN speech is held out for external testing; interpret that score as a domain-shift result.
 - `run_all` repeats the full fixed-seed workflow after the individual requested stages; its test metrics matched exactly and were not used for tuning.
 - `train_model` applies inverse-frequency sample weights only when class counts differ. Robustness uses 25 points and checks Rayleigh against Nakagami m=1 with matched draws.
-- Check first run for toolbox/version errors in table/string code, plotting and network training.
+- Source archive excludes data, audio, `.mat`, and `.git`; phase changes are ready for commit and push.

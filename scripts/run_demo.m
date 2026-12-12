@@ -18,7 +18,6 @@ end
 [x, fs] = audioread(clipPath);
 x = x(:, 1);
 fprintf('Clip: %s\n', clipPath);
-%sound(x, fs)
 
 xf = bandpass_filter(x, cfg);
 f0 = pitch_track(xf, cfg);

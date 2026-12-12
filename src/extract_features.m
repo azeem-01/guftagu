@@ -1,9 +1,6 @@
 function [f, names] = extract_features(x, cfg)
-%EXTRACT_FEATURES  35-value feature vector for one clip.
-%   The clip is band-pass filtered first (the receiver filter), then framed
-%   (25 ms, 10 ms hop, Hann). Each frame feature is summarised by mean/std.
-%
-%   MFCC 1-13 (26) | ZCR (2) | RMS (2) | centroid (2) | f0 mean/std/voiced (3)
+%filter then frame the clip...summarise frame features by mean and standard deviation
+%the 35 values are 26 mfcc 6 signal statistics and 3 pitch statistics
 
 fs   = cfg.audio.fs;
 x    = bandpass_filter(x, cfg);
@@ -16,7 +13,7 @@ F    = frame_signal(x, fl, hop);
 zcr  = 0.5 * mean(abs(diff(sign(F), 1, 1)), 1);
 rmsv = sqrt(mean(F.^2, 1));
 
-w     = 0.5 - 0.5 * cos(2 * pi * (0:fl-1)' / fl);          % periodic Hann
+w     = 0.5 - 0.5 * cos(2 * pi * (0:fl-1)' / fl);          %periodic hann window
 P     = abs(fft(F .* w, nfft, 1)).^2;
 P     = P(1:nfft/2+1, :);
 freqs = (0:nfft/2)' * fs / nfft;
@@ -46,7 +43,7 @@ end
 end
 
 function D = dct_matrix(K, B)
-%DCT_MATRIX  Orthonormal DCT-II rows 1..K (c0 dropped) for B mel bands.
+%use orthonormal dct ii rows and drop c0
 n = 1:B;
 k = (1:K)';
 D = sqrt(2 / B) * cos(pi * k .* (n - 0.5) / B);

@@ -1,6 +1,5 @@
 function [f0, strength] = pitch_track(x, cfg, method)
-%PITCH_TRACK  Frame-wise f0 of a (filtered) signal using the chosen method.
-%   method: 'autocorr' (default from cfg) or 'cepstrum'.
+%estimate f0 in overlapping frames with the selected method
 if nargin < 3
     method = cfg.pitch.method;
 end

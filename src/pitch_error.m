@@ -1,5 +1,5 @@
 function e = pitch_error(f0est, f0true)
-%PITCH_ERROR  Percent error of the median voiced estimate; 100 if nothing is voiced.
+%return median f0 error...use 100 when no pitch is found
 v = f0est(~isnan(f0est));
 if isempty(v)
     e = 100;

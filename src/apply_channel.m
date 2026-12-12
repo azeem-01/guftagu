@@ -1,6 +1,6 @@
 function [y, h] = apply_channel(x, type, snrDb, m, cfg)
-%APPLY_CHANNEL  y = h .* x + w  with average SNR snrDb (E[h^2] = 1).
-%   type: 'awgn' | 'rayleigh' | 'nakagami' (uses m). Second output is h.
+%y = h .* x + w ... average snr is set against clean signal power
+%rayleigh is nakagami with m = 1
 x = x(:);
 n = numel(x);
 

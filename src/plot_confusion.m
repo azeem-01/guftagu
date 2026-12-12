@@ -1,5 +1,5 @@
 function plot_confusion(C, labels, titleText)
-%PLOT_CONFUSION  Row-normalised confusion matrix with counts (base MATLAB only).
+%show row normalised predictions and the true class counts
 K  = size(C, 1);
 Cn = C ./ max(sum(C, 2), 1);
 imagesc(Cn, [0 1]);

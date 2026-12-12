@@ -1,5 +1,5 @@
 function x = harmonic_tone(f0, fs, seconds)
-%HARMONIC_TONE  Synthetic voiced-like signal: harmonics of f0 up to 4 kHz, 1/h roll-off.
+%sum harmonics of f0 with amplitude proportional to 1/h
 if nargin < 3
     seconds = 1;
 end

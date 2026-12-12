@@ -1,6 +1,6 @@
-%% DOWNLOAD_DATA  Fetch the raw datasets into data/raw/
-%   MUSAN subset (Hugging Face) and UrbanSound8K (Zenodo) are downloaded here.
-%   GTZAN Music/Speech is a manual download, see check_gtzan below.
+%% download data
+%this optional downloader gets a hugging face musan subset and urbansound8k
+%the project uses local librispeech and musan music...gtzan remains manual
 
 root = fileparts(fileparts(mfilename('fullpath')));
 addpath(root, fullfile(root, 'src'));
@@ -13,7 +13,7 @@ download_musan(raw);
 download_urbansound8k(raw);
 check_gtzan(raw);
 
-%% ---------------------------------------------------------------- helpers
+%% helpers
 function download_musan(raw)
 out  = fullfile(raw, 'musan');
 repo = 'FluidInference/musan';

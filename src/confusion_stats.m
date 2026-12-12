@@ -1,5 +1,5 @@
 function [C, acc, f1macro, f1] = confusion_stats(yTrue, yPred, K)
-%CONFUSION_STATS  Confusion matrix (rows = true, cols = predicted), accuracy, F1.
+%rows are true classes and columns are predicted classes
 C   = accumarray([yTrue(:) yPred(:)], 1, [K K]);
 acc = trace(C) / max(sum(C(:)), 1);
 

@@ -1,5 +1,5 @@
 function x = trim_silence(x, topDb)
-%TRIM_SILENCE  Remove leading/trailing frames quieter than max-topDb.
+%remove leading and trailing samples below the level threshold
 frame = 2048;
 hop   = 512;
 x = x(:);
