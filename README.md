@@ -66,7 +66,6 @@ Preprocessing resamples to 16 kHz mono, trims silence, cuts 3 s clips (at most 1
 guftagu/
 ├── scripts/
 ├── src/
-├── notebooks/
 ├── results/
 ├── docs/
 └── data/                # local only, git-ignored
